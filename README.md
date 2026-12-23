@@ -12,6 +12,16 @@ Outside of work, I build whatever pulls me in — AI agents, durable workflows, 
 
 ---
 
+### Activity
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Boljo/Boljo/stats/stats-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Boljo/Boljo/stats/stats-light.svg">
+  <img alt="Boljo GitHub Activity" src="https://raw.githubusercontent.com/Boljo/Boljo/stats/stats-dark.svg" width="100%">
+</picture>
+
+---
+
 ### Stack
 
 | Area | Tools |
