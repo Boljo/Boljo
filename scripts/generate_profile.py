@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate unified, native-846px dark/light SVG profile sheets for Boljo."""
+"""Generate minimalist, large-type dark/light SVG profile sheets for Boljo."""
 
 from __future__ import annotations
 
@@ -67,44 +67,32 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
 
 THEMES = {
     "dark": {
-        "fg": "#e6edf3",
+        "fg": "#f0f6fc",
         "fg_muted": "#8b949e",
-        "fg_subtle": "#6e7681",
+        "fg_subtle": "#7d8590",
         "sep": "#484f58",
         "line": "#21262d",
-        "grid": "#21262d",
-        "dot_live": "#3fb950",
         "bar_zero": "#161b22",
-        "bar_low": "#263342",
+        "bar_low": "#263547",
         "bar_mid": "#388bfd",
         "bar_high": "#3fb950",
-        "lang_colors": {
-            "Python": "#58a6ff",
-            "TypeScript": "#3178c6",
-            "Apex": "#39c5cf",
-            "HCL": "#a371f7",
-            "Other": "#484f58",
-        },
+        "c_py": "#58a6ff",
+        "c_ts": "#3178c6",
+        "c_other": "#a371f7",
     },
     "light": {
         "fg": "#1f2328",
         "fg_muted": "#57606a",
-        "fg_subtle": "#6e7781",
+        "fg_subtle": "#656d76",
         "sep": "#afb8c1",
         "line": "#d8dee4",
-        "grid": "#eaeef2",
-        "dot_live": "#1a7f37",
         "bar_zero": "#eaeef2",
         "bar_low": "#b6c2cf",
         "bar_mid": "#0969da",
         "bar_high": "#1a7f37",
-        "lang_colors": {
-            "Python": "#0969da",
-            "TypeScript": "#3178c6",
-            "Apex": "#0598bc",
-            "HCL": "#8250df",
-            "Other": "#afb8c1",
-        },
+        "c_py": "#0969da",
+        "c_ts": "#3178c6",
+        "c_other": "#8250df",
     },
 }
 
@@ -226,21 +214,34 @@ def collect_from_snapshot(raw: dict) -> dict:
     }
 
 
-def render_tokens(items: list[str], fg: str, sep: str) -> str:
-    parts = []
-    for i, item in enumerate(items):
-        if i > 0:
-            parts.append(f'<tspan fill="{sep}">&#160;&#160;·&#160;&#160;</tspan>')
-        parts.append(f'<tspan fill="{fg}">{item}</tspan>')
-    return "".join(parts)
-
-
-def render_svg(metrics: dict, theme_name: str, updated_date: str) -> str:
+def render_svg(metrics: dict, theme_name: str) -> str:
     t = THEMES[theme_name]
-    w = 846
-    h = 480
+    w = 780
+    h = 398
 
-    # Weekly bars (native 846px alignment)
+    # 3 Big, High-Contrast KPIs
+    kpis = [
+        ("Repositories", f"{metrics['total_repos']:,}"),
+        ("Commits", f"{metrics['all_time_commits']:,}"),
+        ("Pull Requests", f"{metrics['all_time_prs']:,}"),
+    ]
+    kpi_svg: list[str] = []
+    col_w = w / len(kpis)
+    for idx, (label, val) in enumerate(kpis):
+        kx = idx * col_w
+        if idx > 0:
+            kpi_svg.append(
+                f'<line x1="{kx - 24:.1f}" y1="112" x2="{kx - 24:.1f}" y2="184" '
+                f'stroke="{t["line"]}" stroke-width="1"/>'
+            )
+        kpi_svg.append(
+            f'<text x="{kx:.1f}" y="156" class="sans" font-size="44" font-weight="600" '
+            f'fill="{t["fg"]}" letter-spacing="-1.5">{val}</text>'
+            f'<text x="{kx:.1f}" y="182" class="sans" font-size="14" font-weight="500" '
+            f'fill="{t["fg_muted"]}">{label}</text>'
+        )
+
+    # 52-week Commit / Activity Bars
     weeks = metrics["weeks"][-52:]
     weekly = [
         (wk["firstDay"], sum(d["contributionCount"] for d in wk["contributionDays"]))
@@ -248,27 +249,26 @@ def render_svg(metrics: dict, theme_name: str, updated_date: str) -> str:
     ]
     max_wk = max((c for _, c in weekly), default=1) or 1
 
-    chart_x = 0.0
-    chart_y = 228.0
-    chart_w = 846.0
-    chart_h = 56.0
+    chart_y = 242.0
+    chart_w = float(w)
+    chart_h = 74.0
     n = len(weekly)
-    gap = 3.8
+    gap = 4.0
     bar_w = (chart_w - gap * (n - 1)) / max(n, 1)
 
     bars_svg: list[str] = []
     months_svg: list[str] = []
     seen_months: set[tuple[int, int]] = set()
-    last_label_x = -40.0
+    last_label_x = -80.0
 
     for idx, (first_day, count) in enumerate(weekly):
-        x = chart_x + idx * (bar_w + gap)
+        x = idx * (bar_w + gap)
         if count == 0:
-            bh = 2.5
+            bh = 3.5
             fill = t["bar_zero"]
         else:
             ratio = count / max_wk
-            bh = max(5.5, ratio * chart_h)
+            bh = max(8.0, ratio * chart_h)
             if ratio >= 0.6:
                 fill = t["bar_high"]
             elif ratio >= 0.22:
@@ -278,155 +278,83 @@ def render_svg(metrics: dict, theme_name: str, updated_date: str) -> str:
         y = chart_y + chart_h - bh
         bars_svg.append(
             f'<rect x="{x:.2f}" y="{y:.2f}" width="{bar_w:.2f}" height="{bh:.2f}" '
-            f'rx="1.8" fill="{fill}"/>'
+            f'rx="2.2" fill="{fill}"/>'
         )
 
         dt = datetime.strptime(first_day, "%Y-%m-%d")
         key = (dt.year, dt.month)
-        if key not in seen_months and (x - last_label_x) >= 44 and x <= (chart_w - 28):
+        # Show every ~2 months so 13px labels have generous whitespace
+        if dt.month % 2 == 1 and key not in seen_months and (x - last_label_x) >= 75 and x <= (chart_w - 36):
             seen_months.add(key)
             last_label_x = x
             months_svg.append(
-                f'<text x="{x:.1f}" y="{chart_y + chart_h + 17:.1f}" '
-                f'class="mono" font-size="10.5" fill="{t["fg_subtle"]}">'
+                f'<text x="{x:.1f}" y="{chart_y + chart_h + 22:.1f}" '
+                f'class="sans" font-size="13" fill="{t["fg_subtle"]}">'
                 f'{MONTH_ABBR[dt.month - 1]}</text>'
             )
 
-    # Language proportion bar
+    # Clean 3-Bucket Language Bar (Python / TypeScript / Apex & HCL)
     langs = metrics["languages"]
-    ordered_keys = ["Python", "TypeScript", "HCL", "Apex"]
-    lang_entries: list[tuple[str, int]] = []
-    other_bytes = 0
-    for name, size in langs.items():
-        if name in ordered_keys:
-            lang_entries.append((name, size))
-        else:
-            other_bytes += size
-    lang_entries.sort(key=lambda item: -item[1])
-    if other_bytes > 0:
-        lang_entries.append(("Other", other_bytes))
+    py_bytes = langs.get("Python", 0)
+    ts_bytes = langs.get("TypeScript", 0)
+    other_bytes = sum(v for k, v in langs.items() if k not in ("Python", "TypeScript"))
+    total_bytes = (py_bytes + ts_bytes + other_bytes) or 1
 
-    total_bytes = sum(sz for _, sz in lang_entries) or 1
-    lang_rects: list[str] = []
-    lang_legend: list[str] = []
+    buckets = [
+        ("Python", py_bytes, t["c_py"]),
+        ("TypeScript", ts_bytes, t["c_ts"]),
+        ("Apex &amp; HCL", other_bytes, t["c_other"]),
+    ]
+    buckets = [(lbl, sz, col) for lbl, sz, col in buckets if sz > 0]
+
+    seg_gap = 3.0
+    usable_w = w - seg_gap * max(len(buckets) - 1, 0)
     cur_x = 0.0
-    seg_gap = 2.0
-    usable_w = w - seg_gap * max(len(lang_entries) - 1, 0)
-
-    for idx, (name, sz) in enumerate(lang_entries):
-        if cur_x >= w:
-            break
-        pct = (sz / total_bytes) * 100
-        if idx == len(lang_entries) - 1:
-            seg_w = max(0.0, w - cur_x)
-        else:
-            remaining_slots = (len(lang_entries) - 1 - idx) * (3.0 + seg_gap)
-            seg_w = min(max(3.5, (sz / total_bytes) * usable_w), max(3.5, w - cur_x - remaining_slots))
-        if seg_w <= 0.5:
-            continue
-        color = t["lang_colors"].get(name, t["lang_colors"]["Other"])
-        lang_rects.append(
-            f'<rect x="{cur_x:.1f}" y="318" width="{seg_w:.1f}" height="5.5" '
-            f'rx="2" fill="{color}"/>'
-        )
-        cur_x += seg_w + seg_gap
-        if name != "Other" or pct >= 1.0:
-            label = "Terraform / HCL" if name == "HCL" else name
-            lang_legend.append((label, pct, color))
-
+    lang_rects: list[str] = []
     legend_svg: list[str] = []
     lx = 0
-    for label, pct, color in lang_legend[:4]:
-        text_str = f"{label} {pct:.1f}%"
+
+    for idx, (lbl, sz, col) in enumerate(buckets):
+        pct = round((sz / total_bytes) * 100)
+        if idx == len(buckets) - 1:
+            seg_w = max(6.0, w - cur_x)
+        else:
+            rem = (len(buckets) - 1 - idx) * (8.0 + seg_gap)
+            seg_w = min(max(8.0, (sz / total_bytes) * usable_w), max(8.0, w - cur_x - rem))
+        lang_rects.append(
+            f'<rect x="{cur_x:.1f}" y="358" width="{seg_w:.1f}" height="7" rx="3.5" fill="{col}"/>'
+        )
+        cur_x += seg_w + seg_gap
+
+        pct_str = f"{max(1, pct)}%"
         legend_svg.append(
-            f'<circle cx="{lx + 4}" cy="338" r="3.5" fill="{color}"/>'
-            f'<text x="{lx + 13}" y="342" class="mono" font-size="11" fill="{t["fg_muted"]}">'
-            f'{text_str}</text>'
+            f'<circle cx="{lx + 5}" cy="382" r="4.5" fill="{col}"/>'
+            f'<text x="{lx + 16}" y="387" class="sans" font-size="13.5" font-weight="500" fill="{t["fg"]}">'
+            f'{lbl} <tspan fill="{t["fg_muted"]}" font-weight="400">{pct_str}</tspan></text>'
         )
-        lx += len(text_str) * 7 + 34
+        plain_lbl = lbl.replace("&amp;", "&")
+        lx += (len(plain_lbl) + len(pct_str) + 1) * 8 + 44
 
-    # KPIs
-    kpis = [
-        ("REPOSITORIES", f"{metrics['total_repos']}", f"{metrics['original_repos']} original"),
-        ("COMMITS", f"{metrics['all_time_commits']:,}", "public + private"),
-        ("CONTRIBUTIONS", f"{metrics['all_time_contribs']:,}", "total activity"),
-        ("PULL REQUESTS", f"{metrics['all_time_prs']:,}", "authored"),
-    ]
-    kpi_svg: list[str] = []
-    col_w = w / len(kpis)
-    for idx, (label, val, sub) in enumerate(kpis):
-        kx = idx * col_w
-        if idx > 0:
-            kpi_svg.append(
-                f'<line x1="{kx - 16:.1f}" y1="138" x2="{kx - 16:.1f}" y2="196" '
-                f'stroke="{t["line"]}" stroke-width="1"/>'
-            )
-        kpi_svg.append(
-            f'<text x="{kx:.1f}" y="149" class="mono" font-size="10.5" '
-            f'fill="{t["fg_subtle"]}" letter-spacing="1">{label}</text>'
-            f'<text x="{kx:.1f}" y="180" class="sans" font-size="27" font-weight="600" '
-            f'fill="{t["fg"]}" letter-spacing="-0.8">{val}</text>'
-            f'<text x="{kx:.1f}" y="196" class="mono" font-size="10.5" '
-            f'fill="{t["fg_subtle"]}">{sub}</text>'
-        )
-
-    stack_rows = [
-        (
-            "CORE &amp; DOMAIN",
-            ["Python", "Apex", "TypeScript", "Salesforce", "CPQ", "RevOps"],
-        ),
-        (
-            "AI &amp; AGENTS",
-            ["OpenClaw", "Gas City", "LangGraph", "LangSmith", "Claude", "MCP"],
-        ),
-        (
-            "SYSTEMS &amp; INFRA",
-            ["Temporal", "FastAPI", "gRPC", "Terraform / HCL", "GitHub Actions"],
-        ),
-    ]
-    stack_svg: list[str] = []
-    for idx, (cat, items) in enumerate(stack_rows):
-        sy = 394 + idx * 32
-        stack_svg.append(
-            f'<text x="0" y="{sy}" class="mono" font-size="10.5" '
-            f'fill="{t["fg_subtle"]}" letter-spacing="1">{cat}</text>'
-            f'<text x="164" y="{sy}" class="mono" font-size="12.5">'
-            f'{render_tokens(items, t["fg"], t["sep"])}</text>'
-        )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Boljo — Engineer building CPQ, RevOps, Python, Apex and AI systems">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Boljo — Engineer building CPQ, RevOps and AI systems">
   <defs>
     <style>
       .sans {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
-      .mono {{ font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }}
     </style>
   </defs>
 
-  <!-- Header & Direct Engineer Bio -->
-  <text x="0" y="26" class="sans" font-size="26" font-weight="600" fill="{t["fg"]}" letter-spacing="-0.7">Boljo</text>
-  <text x="72" y="25" class="mono" font-size="12" fill="{t["fg_subtle"]}">·&#160;&#160;Berlin&#160;&#160;·&#160;&#160;Moss</text>
+  <!-- Concise Large-Type Header -->
+  <text x="0" y="32" class="sans" font-size="24" font-weight="600" fill="{t["fg"]}" letter-spacing="-0.5">Building CPQ, RevOps &amp; AI systems.</text>
+  <text x="0" y="64" class="sans" font-size="16" fill="{t["fg_muted"]}">Moss · Berlin&#160;&#160;—&#160;&#160;Python · Apex · Temporal · OpenClaw · Gas City · LangSmith</text>
 
-  <circle cx="{w - 66}" cy="21" r="3.5" fill="{t["dot_live"]}"/>
-  <text x="{w}" y="25" text-anchor="end" class="mono" font-size="11.5" fill="{t["fg_muted"]}">shipping</text>
+  <line x1="0" y1="90" x2="{w}" y2="90" stroke="{t["line"]}" stroke-width="1"/>
 
-  <text x="0" y="58" class="sans" font-size="14.5" fill="{t["fg_muted"]}">I build <tspan fill="{t["fg"]}" font-weight="500">CPQ</tspan>, <tspan fill="{t["fg"]}" font-weight="500">RevOps</tspan>, and <tspan fill="{t["fg"]}" font-weight="500">Salesforce</tspan> systems at Moss in Berlin — mostly in Python and Apex.</text>
-  <text x="0" y="81" class="sans" font-size="14.5" fill="{t["fg_muted"]}">Outside of work, I build whatever pulls me in: AI agents, durable workflows, MCP servers, gRPC tooling,</text>
-  <text x="0" y="104" class="sans" font-size="14.5" fill="{t["fg_muted"]}">and infrastructure experiments across the stack. I just love technology.</text>
-
-  <line x1="0" y1="122" x2="{w}" y2="122" stroke="{t["line"]}" stroke-width="1"/>
-
-  <!-- Live Telemetry -->
+  <!-- Big Clear Stats -->
   <g>
     {"".join(kpi_svg)}
   </g>
 
-  <!-- Commits & Activity Over Time -->
-  <text x="0" y="218" class="mono" font-size="10.5" fill="{t["fg_subtle"]}" letter-spacing="1">COMMITS &amp; ACTIVITY · LAST 52 WEEKS</text>
-  <text x="{w}" y="218" text-anchor="end" class="mono" font-size="10.5" fill="{t["fg_subtle"]}">PEAK {max_wk}/WK  ·  {updated_date}</text>
-
-  <line x1="0" y1="{chart_y:.1f}" x2="{w}" y2="{chart_y:.1f}" stroke="{t["grid"]}" stroke-width="1" stroke-dasharray="2 4"/>
-  <line x1="0" y1="{chart_y + chart_h / 2:.1f}" x2="{w}" y2="{chart_y + chart_h / 2:.1f}" stroke="{t["grid"]}" stroke-width="1" stroke-dasharray="2 4"/>
-
+  <!-- Commits & Activity Timeline -->
+  <text x="0" y="224" class="sans" font-size="14" font-weight="500" fill="{t["fg_muted"]}">Commits &amp; Activity</text>
   <g>
     {"".join(bars_svg)}
   </g>
@@ -434,17 +362,10 @@ def render_svg(metrics: dict, theme_name: str, updated_date: str) -> str:
     {"".join(months_svg)}
   </g>
 
-  <!-- Codebase Language Share -->
+  <!-- Language Bar -->
   <g>
     {"".join(lang_rects)}
     {"".join(legend_svg)}
-  </g>
-
-  <line x1="0" y1="364" x2="{w}" y2="364" stroke="{t["line"]}" stroke-width="1"/>
-
-  <!-- Stack Matrix -->
-  <g>
-    {"".join(stack_svg)}
   </g>
 </svg>
 """
@@ -475,7 +396,7 @@ def main() -> None:
 
     updated = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for theme in ("dark", "light"):
-        svg = render_svg(metrics, theme, updated)
+        svg = render_svg(metrics, theme)
         (out_dir / f"profile-{theme}.svg").write_text(svg, encoding="utf-8")
 
     (out_dir / "metrics.json").write_text(
