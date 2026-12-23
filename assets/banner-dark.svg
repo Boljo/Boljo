@@ -1,142 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Boljo — Salesforce Product Owner building with Python, Apex &amp; AI Agents">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210" role="img" aria-label="Boljo — Engineer building CPQ, RevOps, Python, Apex and AI systems">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b101b"/>
-      <stop offset="55%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#0b1324"/>
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#11161f"/>
     </linearGradient>
 
-    <radialGradient id="glowBlue" cx="18%" cy="22%" r="55%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-
-    <radialGradient id="glowIndigo" cx="85%" cy="78%" r="50%">
-      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
-    </radialGradient>
-
-    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-
-    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141e33" stop-opacity="0.92"/>
-      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.88"/>
-    </linearGradient>
-
-    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#94a3b8" fill-opacity="0.16"/>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#30363d" stroke-width="0.6" stroke-opacity="0.35"/>
     </pattern>
 
-    <clipPath id="rounded">
-      <rect x="1" y="1" width="1198" height="318" rx="18"/>
+    <linearGradient id="fadeMask" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0d1117" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#0d1117" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </linearGradient>
+
+    <clipPath id="clip">
+      <rect x="0.75" y="0.75" width="1198.5" height="208.5" rx="12"/>
     </clipPath>
 
     <style>
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
-      @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.35; }
-      }
-      @keyframes dashFlow {
-        to { stroke-dashoffset: -28; }
-      }
-      .pulse-dot { animation: pulse 2.6s ease-in-out infinite; }
-      .flow-line { animation: dashFlow 2.4s linear infinite; }
     </style>
   </defs>
 
-  <g clip-path="url(#rounded)">
-    <!-- Background -->
-    <rect width="1200" height="320" fill="url(#bg)"/>
-    <rect width="1200" height="320" fill="url(#dotGrid)"/>
-    <rect width="1200" height="320" fill="url(#glowBlue)"/>
-    <rect width="1200" height="320" fill="url(#glowIndigo)"/>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="210" fill="url(#bg)"/>
+    <rect width="1200" height="210" fill="url(#grid)"/>
+    <rect width="1200" height="210" fill="url(#fadeMask)"/>
 
-    <!-- Subtle top accent bar -->
-    <rect x="0" y="0" width="1200" height="3" fill="url(#accentLine)" opacity="0.85"/>
+    <!-- Subtle architectural geometry on right -->
+    <g transform="translate(880, 32)" opacity="0.9">
+      <line x1="0" y1="30" x2="248" y2="30" stroke="#21262d" stroke-width="1"/>
+      <line x1="0" y1="74" x2="248" y2="74" stroke="#21262d" stroke-width="1"/>
+      <line x1="0" y1="118" x2="248" y2="118" stroke="#21262d" stroke-width="1"/>
 
-    <!-- Left Content -->
-    <g transform="translate(64, 54)">
-      <!-- Location / Role Pill -->
-      <rect x="0" y="0" width="206" height="28" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-      <circle cx="16" cy="14" r="4" fill="#34d399" class="pulse-dot"/>
-      <text x="30" y="18.5" class="mono" font-size="11.5" font-weight="600" fill="#cbd5e1" letter-spacing="0.8">BERLIN · MOSS</text>
+      <text x="0" y="20" class="mono" font-size="11" fill="#6e7681" letter-spacing="1">LOCATION</text>
+      <text x="248" y="20" text-anchor="end" class="mono" font-size="12" fill="#c9d1d9">Berlin, DE</text>
 
-      <!-- Main Heading -->
-      <text x="0" y="88" class="sans" font-size="48" font-weight="700" fill="#f8fafc" letter-spacing="-1.2">Hey, I'm Boljo.</text>
+      <text x="0" y="64" class="mono" font-size="11" fill="#6e7681" letter-spacing="1">WORK</text>
+      <text x="248" y="64" text-anchor="end" class="mono" font-size="12" fill="#c9d1d9">CPQ · RevOps @ Moss</text>
 
-      <!-- Subtitle -->
-      <text x="0" y="128" class="sans" font-size="19" font-weight="400" fill="#94a3b8">
-        Salesforce Product Owner building with
-        <tspan fill="#e2e8f0" font-weight="600">Python</tspan>,
-        <tspan fill="#e2e8f0" font-weight="600">Apex</tspan> &amp;
-        <tspan fill="#e2e8f0" font-weight="600">AI Agents</tspan>.
-      </text>
+      <text x="0" y="108" class="mono" font-size="11" fill="#6e7681" letter-spacing="1">BUILD</text>
+      <text x="248" y="108" text-anchor="end" class="mono" font-size="12" fill="#c9d1d9">Agents · Workflows · Infra</text>
 
-      <!-- Minimal Focus Tags -->
-      <g transform="translate(0, 166)">
-        <rect x="0" y="0" width="102" height="30" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-        <text x="51" y="19.5" text-anchor="middle" class="mono" font-size="12" fill="#7dd3fc">Salesforce</text>
-
-        <rect x="114" y="0" width="76" height="30" rx="8" fill="#818cf8" fill-opacity="0.12" stroke="#818cf8" stroke-opacity="0.35" stroke-width="1"/>
-        <text x="152" y="19.5" text-anchor="middle" class="mono" font-size="12" fill="#c7d2fe">Python</text>
-
-        <rect x="202" y="0" width="64" height="30" rx="8" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
-        <text x="234" y="19.5" text-anchor="middle" class="mono" font-size="12" fill="#bae6fd">Apex</text>
-
-        <rect x="278" y="0" width="64" height="30" rx="8" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.35" stroke-width="1"/>
-        <text x="310" y="19.5" text-anchor="middle" class="mono" font-size="12" fill="#6ee7b7">gRPC</text>
-
-        <rect x="354" y="0" width="88" height="30" rx="8" fill="#a78bfa" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.35" stroke-width="1"/>
-        <text x="398" y="19.5" text-anchor="middle" class="mono" font-size="12" fill="#ddd6fe">AI / MCP</text>
-      </g>
+      <text x="0" y="146" class="mono" font-size="11" fill="#6e7681" letter-spacing="1">STATUS</text>
+      <circle cx="176" cy="142" r="3.5" fill="#3fb950"/>
+      <text x="248" y="146" text-anchor="end" class="mono" font-size="12" fill="#8b949e">shipping</text>
     </g>
 
-    <!-- Right Architectural Card -->
-    <g transform="translate(748, 46)">
-      <rect x="0" y="0" width="388" height="228" rx="14" fill="url(#cardBg)" stroke="#1e293b" stroke-width="1.5"/>
-
-      <!-- Window Chrome -->
-      <circle cx="20" cy="20" r="4.5" fill="#334155"/>
-      <circle cx="36" cy="20" r="4.5" fill="#334155"/>
-      <circle cx="52" cy="20" r="4.5" fill="#334155"/>
-      <text x="368" y="24" text-anchor="end" class="mono" font-size="11" fill="#64748b">boljo.config.py</text>
-      <line x1="0" y1="38" x2="388" y2="38" stroke="#1e293b" stroke-width="1"/>
-
-      <!-- Code Snippet -->
-      <g class="mono" font-size="12.5" transform="translate(22, 66)">
-        <text x="0" y="0"><tspan fill="#818cf8">role</tspan><tspan fill="#64748b"> = </tspan><tspan fill="#34d399">"Salesforce Product Owner"</tspan></text>
-        <text x="0" y="24"><tspan fill="#818cf8">org</tspan><tspan fill="#64748b">  = </tspan><tspan fill="#34d399">"Moss"</tspan><tspan fill="#475569">  # Berlin</tspan></text>
-        <text x="0" y="48"><tspan fill="#818cf8">stack</tspan><tspan fill="#64748b"> = [</tspan><tspan fill="#38bdf8">"Python"</tspan><tspan fill="#64748b">, </tspan><tspan fill="#38bdf8">"Apex"</tspan><tspan fill="#64748b">, </tspan><tspan fill="#38bdf8">"FastAPI"</tspan><tspan fill="#64748b">]</tspan></text>
-        <text x="0" y="72"><tspan fill="#818cf8">focus</tspan><tspan fill="#64748b"> = [</tspan><tspan fill="#f472b6">"gRPC"</tspan><tspan fill="#64748b">, </tspan><tspan fill="#f472b6">"AI Agents"</tspan><tspan fill="#64748b">, </tspan><tspan fill="#f472b6">"MCP"</tspan><tspan fill="#64748b">]</tspan></text>
-      </g>
-
-      <!-- Mini Flow Diagram -->
-      <line x1="22" y1="164" x2="366" y2="164" stroke="#1e293b" stroke-width="1"/>
-      <g transform="translate(22, 180)">
-        <rect x="0" y="0" width="94" height="28" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1"/>
-        <text x="47" y="18" text-anchor="middle" class="mono" font-size="11" fill="#7dd3fc">Salesforce</text>
-
-        <line x1="94" y1="14" x2="128" y2="14" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="flow-line"/>
-
-        <rect x="128" y="0" width="88" height="28" rx="6" fill="#0f172a" stroke="#818cf8" stroke-opacity="0.5" stroke-width="1"/>
-        <text x="172" y="18" text-anchor="middle" class="mono" font-size="11" fill="#c7d2fe">Python</text>
-
-        <line x1="216" y1="14" x2="250" y2="14" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3" class="flow-line"/>
-
-        <rect x="250" y="0" width="94" height="28" rx="6" fill="#0f172a" stroke="#34d399" stroke-opacity="0.5" stroke-width="1"/>
-        <text x="297" y="18" text-anchor="middle" class="mono" font-size="11" fill="#6ee7b7">AI Agents</text>
-      </g>
+    <!-- Left Typography -->
+    <g transform="translate(56, 56)">
+      <text x="0" y="0" class="mono" font-size="12" fill="#8b949e" letter-spacing="2">GITHUB.COM/BOLJO</text>
+      <text x="0" y="58" class="sans" font-size="48" font-weight="600" fill="#f0f6fc" letter-spacing="-1.4">Boljo</text>
+      <text x="0" y="98" class="sans" font-size="18" font-weight="400" fill="#8b949e">
+        Building CPQ, RevOps &amp; AI systems — Python, Apex, Temporal, OpenClaw.
+      </text>
     </g>
   </g>
 
-  <!-- Outer Crisp Border -->
-  <rect x="1" y="1" width="1198" height="318" rx="18" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="208.5" rx="12" fill="none" stroke="#30363d" stroke-width="1"/>
 </svg>
