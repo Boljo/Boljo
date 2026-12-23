@@ -1,4 +1,4 @@
-name: Update Profile Stats
+name: Update Profile Telemetry
 
 on:
   schedule:
@@ -9,28 +9,38 @@ permissions:
   contents: write
 
 jobs:
-  update-stats:
+  update-profile:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate stats SVGs
+      - name: Fetch existing stats branch (if present)
+        run: git fetch origin stats:stats || true
+
+      - name: Generate unified profile SVGs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: Boljo
-          OUTPUT_DIR: stats-out
-        run: python3 scripts/generate_stats.py
+          OUTPUT_DIR: profile-out
+          # Prevent default GITHUB_TOKEN from overwriting private-inclusive counts with public-only zeros
+          REQUIRE_PRIVATE_SCOPE: ${{ secrets.STATS_TOKEN == '' && '1' || '0' }}
+        run: python3 scripts/generate_profile.py
 
       - name: Publish to stats branch
         run: |
+          if [ ! -f profile-out/profile-dark.svg ]; then
+            echo "No new SVGs generated (STATS_TOKEN not configured yet; preserving existing stats branch)."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan stats
+          git checkout --orphan stats-next
           git rm -rf . >/dev/null 2>&1 || true
-          mv stats-out/stats-dark.svg stats-dark.svg
-          mv stats-out/stats-light.svg stats-light.svg
-          rm -rf stats-out
-          git add stats-dark.svg stats-light.svg
-          git commit -m "chore: update profile stats"
-          git push origin stats --force
+          mv profile-out/profile-dark.svg profile-dark.svg
+          mv profile-out/profile-light.svg profile-light.svg
+          mv profile-out/metrics.json metrics.json
+          rm -rf profile-out
+          git add profile-dark.svg profile-light.svg metrics.json
+          git commit -m "chore: update unified profile telemetry"
+          git push origin stats-next:stats --force
