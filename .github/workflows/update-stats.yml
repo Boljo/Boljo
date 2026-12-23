@@ -1,0 +1,36 @@
+name: Update Profile Stats
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate stats SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Boljo
+          OUTPUT_DIR: stats-out
+        run: python3 scripts/generate_stats.py
+
+      - name: Publish to stats branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan stats
+          git rm -rf . >/dev/null 2>&1 || true
+          mv stats-out/stats-dark.svg stats-dark.svg
+          mv stats-out/stats-light.svg stats-light.svg
+          rm -rf stats-out
+          git add stats-dark.svg stats-light.svg
+          git commit -m "chore: update profile stats"
+          git push origin stats --force
