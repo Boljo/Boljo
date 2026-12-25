@@ -17,6 +17,12 @@ query($login: String!) {
     allRepos: repositories(ownerAffiliations: OWNER, first: 1) {
       totalCount
     }
+    allPRs: pullRequests {
+      totalCount
+    }
+    allIssues: issues {
+      totalCount
+    }
     ownedOriginal: repositories(ownerAffiliations: OWNER, isFork: false, first: 100) {
       totalCount
       nodes {
@@ -35,6 +41,7 @@ query($login: String!) {
       totalCommitContributions
       restrictedContributionsCount
       totalPullRequestContributions
+      totalIssueContributions
       contributionCalendar {
         totalContributions
         weeks {
@@ -57,6 +64,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
       totalCommitContributions
       restrictedContributionsCount
       totalPullRequestContributions
+      totalIssueContributions
       contributionCalendar {
         totalContributions
       }
@@ -130,9 +138,10 @@ def collect_live_metrics(username: str, token: str) -> dict:
     created_year = int(user["createdAt"][:4])
     current_year = datetime.now(timezone.utc).year
 
-    all_time_commits = 0
+    raw_commits_plus_restricted = 0
     all_time_contribs = 0
-    all_time_prs = 0
+    public_prs = 0
+    public_issues = 0
     saw_private = any(n.get("isPrivate") for n in user["ownedOriginal"]["nodes"])
 
     for yr in range(created_year, current_year + 1):
@@ -148,9 +157,16 @@ def collect_live_metrics(username: str, token: str) -> dict:
         restricted = yd.get("restrictedContributionsCount", 0)
         if restricted > 0:
             saw_private = True
-        all_time_commits += yd["totalCommitContributions"] + restricted
+        raw_commits_plus_restricted += yd["totalCommitContributions"] + restricted
         all_time_contribs += yd["contributionCalendar"]["totalContributions"]
-        all_time_prs += yd["totalPullRequestContributions"]
+        public_prs += yd["totalPullRequestContributions"]
+        public_issues += yd.get("totalIssueContributions", 0)
+
+    # user.pullRequests.totalCount includes BOTH public and private PRs
+    all_time_prs = max(user.get("allPRs", {}).get("totalCount", 0), public_prs)
+    total_issues = max(user.get("allIssues", {}).get("totalCount", 0), public_issues)
+    private_non_commit = max(0, all_time_prs - public_prs) + max(0, total_issues - public_issues)
+    all_time_commits = max(0, raw_commits_plus_restricted - private_non_commit)
 
     lang_totals: dict[str, int] = {}
     for repo in user["ownedOriginal"]["nodes"]:
@@ -186,23 +202,31 @@ def collect_from_snapshot(raw: dict) -> dict:
                 continue
             lang_totals[name] = lang_totals.get(name, 0) + edge["size"]
 
-    commits = 0
+    raw_commits = 0
     contribs = 0
-    prs = 0
+    public_prs = 0
+    public_issues = 0
     year_keys = [k for k in u.keys() if k.startswith("y20")]
     if year_keys:
         for k in year_keys:
             yd = u[k]
             if yd.get("restrictedContributionsCount", 0) > 0:
                 saw_private = True
-            commits += yd["totalCommitContributions"] + yd.get("restrictedContributionsCount", 0)
+            raw_commits += yd["totalCommitContributions"] + yd.get("restrictedContributionsCount", 0)
             contribs += yd["contributionCalendar"]["totalContributions"]
-            prs += yd["totalPullRequestContributions"]
+            public_prs += yd["totalPullRequestContributions"]
+            public_issues += yd.get("totalIssueContributions", 0)
     else:
         yd = u["rolling"]
-        commits = yd["totalCommitContributions"] + yd.get("restrictedContributionsCount", 0)
+        raw_commits = yd["totalCommitContributions"] + yd.get("restrictedContributionsCount", 0)
         contribs = yd["contributionCalendar"]["totalContributions"]
-        prs = yd["totalPullRequestContributions"]
+        public_prs = yd["totalPullRequestContributions"]
+        public_issues = yd.get("totalIssueContributions", 0)
+
+    prs = max(u.get("allPRs", {}).get("totalCount", 0), public_prs)
+    total_issues = max(u.get("allIssues", {}).get("totalCount", 0), public_issues)
+    private_non_commit = max(0, prs - public_prs) + max(0, total_issues - public_issues)
+    commits = max(0, raw_commits - private_non_commit)
 
     return {
         "has_private_scope": saw_private,
